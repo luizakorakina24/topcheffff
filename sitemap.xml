@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://topchef.ru/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://topchef.ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://topchef.ru/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topchef.ru/"/>
+  </url>
+  <url>
+    <loc>https://topchef.ru/en</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://topchef.ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://topchef.ru/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topchef.ru/"/>
+  </url>
+  <url>
+    <loc>https://topchef.ru/menu</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://topchef.ru/menu"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://topchef.ru/en/menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topchef.ru/menu"/>
+  </url>
+  <url>
+    <loc>https://topchef.ru/en/menu</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://topchef.ru/menu"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://topchef.ru/en/menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topchef.ru/menu"/>
+  </url>
+  <url>
+    <loc>https://topchef.ru/promo</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://topchef.ru/promo"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://topchef.ru/en/promo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topchef.ru/promo"/>
+  </url>
+  <url>
+    <loc>https://topchef.ru/en/promo</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://topchef.ru/promo"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://topchef.ru/en/promo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topchef.ru/promo"/>
+  </url>
+  <url>
+    <loc>https://topchef.ru/services</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://topchef.ru/services"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://topchef.ru/en/services"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topchef.ru/services"/>
+  </url>
+  <url>
+    <loc>https://topchef.ru/en/services</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://topchef.ru/services"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://topchef.ru/en/services"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topchef.ru/services"/>
+  </url>
+  <url>
+    <loc>https://topchef.ru/jobs</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://topchef.ru/jobs"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://topchef.ru/en/jobs"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topchef.ru/jobs"/>
+  </url>
+  <url>
+    <loc>https://topchef.ru/en/jobs</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://topchef.ru/jobs"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://topchef.ru/en/jobs"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topchef.ru/jobs"/>
+  </url>
+  <url>
+    <loc>https://topchef.ru/privacy</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://topchef.ru/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://topchef.ru/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topchef.ru/privacy"/>
+  </url>
+  <url>
+    <loc>https://topchef.ru/en/privacy</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://topchef.ru/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://topchef.ru/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topchef.ru/privacy"/>
+  </url>
+  <url>
+    <loc>https://topchef.ru/agreement</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://topchef.ru/agreement"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://topchef.ru/en/agreement"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topchef.ru/agreement"/>
+  </url>
+  <url>
+    <loc>https://topchef.ru/en/agreement</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://topchef.ru/agreement"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://topchef.ru/en/agreement"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://topchef.ru/agreement"/>
+  </url>
+</urlset>
