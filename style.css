@@ -2900,3 +2900,43 @@ ul {
     font-size: 14px;
     font-style: italic;
 }
+
+.hero__price-highlight {
+    display: inline-block;
+    animation: pulse 2s ease-in-out infinite, float 3s ease-in-out infinite;
+    transform-origin: center;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-5px) scale(1.05); }
+}
+
+/* Чтобы анимации не конфликтовали, объединим их в одну */
+.hero__price-highlight {
+    animation: hero-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes hero-pulse {
+    0%, 100% { transform: scale(1) translateY(0); }
+    50% { transform: scale(1.1) translateY(-4px); }
+}
+.header__logo img {
+    transition: transform 0.4s ease;
+}
+
+.header__logo img:hover {
+    transform: rotate(-5deg) scale(1.1);
+}
+.hero__list img {
+    transition: transform 0.3s ease;
+}
+
+.hero__list li:hover img {
+    transform: scale(1.2) rotate(5deg);
+}
