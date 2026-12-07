@@ -218,15 +218,23 @@
         R.go(R.build('/login', next ? { next: next } : null), true);
     }
 
-    function renderLogin(ctx) {
+    function renderPublicPage(pageName, ctx) {
         shellUserId = null;
-        meta = { label: 'Вход', nav: '' };
+        meta = { label: pageName === 'register' ? 'Регистрация' : 'Вход', nav: '' };
         closeSidebar();
         document.body.classList.remove('modal-open');
-
         const root = document.getElementById('app');
         root.innerHTML = '';
-        App.pages.login.render(root, ctx);
+        const page = App.pages[pageName];
+        if (page && typeof page.render === 'function') {
+            page.render(root, ctx);
+        } else {
+            App.pages.login.render(root, ctx);
+        }
+    }
+
+    function renderLogin(ctx) {
+        renderPublicPage('login', ctx);
     }
 
     function renderForbidden(label) {
@@ -287,11 +295,11 @@
         const route = match.route.options || {};
 
         if (route.public) {
-            if (route.page === 'login' && auth.isAuthenticated()) {
+            if ((route.page === 'login' || route.page === 'register') && auth.isAuthenticated()) {
                 R.go('/dashboard', true);
                 return;
             }
-            renderLogin(ctx);
+            renderPublicPage(route.page, ctx);
             return;
         }
 
@@ -330,6 +338,7 @@
 
     function registerRoutes() {
         R.add('/login', { page: 'login', public: true, label: 'Вход' });
+        R.add('/register', { page: 'register', public: true, label: 'Регистрация' });
 
         R.add('/dashboard', { page: 'dashboard', label: 'Обзор', nav: 'dashboard' });
 
