@@ -193,7 +193,9 @@
     App.pages.users = {
         title: 'Пользователи',
         render: function (root, ctx) {
-            const users = DB.all('users').slice().sort(function (a, b) {
+            const users = DB.all('users').filter(function (user) {
+                return user.role !== 'customer';
+            }).sort(function (a, b) {
                 if (a.role !== b.role) return a.role === 'admin' ? -1 : 1;
                 return String(a.name).localeCompare(String(b.name), 'ru');
             });
@@ -214,7 +216,8 @@
             html +=
                 '<div class="alert alert--info mb-16">' + U.icon('alert') +
                     '<div><strong>Роли.</strong> Администратор имеет полный доступ ко всем разделам и настройкам. ' +
-                    'Сотруднику выдаются только нужные разделы: просмотр или изменение. Разделы «Пользователи» и «Настройки» доступны только администраторам.</div>' +
+                    'Сотруднику выдаются только нужные разделы: просмотр или изменение. Разделы «Пользователи» и «Настройки» доступны только администраторам. ' +
+                    'Клиентские аккаунты здесь не отображаются: клиенты видят только свой личный кабинет и свои заказы.</div>' +
                 '</div>';
 
             html +=
@@ -232,7 +235,11 @@
                                         '<div><span class="cell-title">' + U.esc(user.name) + '</span>' +
                                         '<span class="cell-sub">' + (isSelf ? 'Это вы' : 'В системе с ' + U.fmtDate(user.createdAt)) + '</span></div></div></td>' +
                                     '<td><code class="text-sm">' + U.esc(user.login) + '</code></td>' +
-                                    '<td>' + (user.role === 'admin' ? U.badge('Администратор', '#EDC000') : U.badge('Сотрудник', '#14AFBF')) + '</td>' +
+                                    '<td>' + (function () {
+                                        var r = App.auth.roleLabel(user);
+                                        var color = user.role === 'admin' ? '#EDC000' : (String(user.login).toLowerCase() === 'manager' ? '#5A5FE0' : '#14AFBF');
+                                        return U.badge(r, color);
+                                    })() + '</td>' +
                                     '<td>' + permissionsSummary(user) + '</td>' +
                                     '<td>' + (user.active !== false ? U.badge('Активен', '#2E7D32') : U.badge('Отключён', '#E53935')) + '</td>' +
                                     '<td class="cell-nowrap cell-muted">' + (user.lastLoginAt ? U.fmtDateTime(user.lastLoginAt) : '—') + '</td>' +

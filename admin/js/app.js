@@ -12,14 +12,15 @@
     const R = App.router;
 
     const NAV_GROUPS = [
-        {
-            title: 'Основное',
-            items: [
-                { key: 'dashboard', label: 'Обзор', icon: 'grid', path: '/dashboard' },
-                { key: 'orders', label: 'Заказы', icon: 'orders', path: '/orders', section: 'orders', badge: 'orders' },
-                { key: 'deliveries', label: 'Доставки', icon: 'truck', path: '/deliveries', section: 'deliveries' }
-            ]
-        },
+      {
+    title: 'Основное',
+    items: [
+        { key: 'dashboard', label: 'Обзор', icon: 'grid', path: '/dashboard' },
+        { key: 'leads', label: 'Заявки', icon: 'inbox', path: '/leads', section: 'orders' }, 
+        { key: 'orders', label: 'Заказы', icon: 'orders', path: '/orders', section: 'orders', badge: 'orders' },
+        { key: 'deliveries', label: 'Доставки', icon: 'truck', path: '/deliveries', section: 'deliveries' }
+    ]
+},
         {
             title: 'Каталог',
             items: [
@@ -49,10 +50,29 @@
         }
     ];
 
+    const CUSTOMER_NAV_GROUPS = [
+        {
+            title: 'Личный кабинет',
+            items: [
+                { key: 'cabinet', label: 'Обзор', icon: 'grid', path: '/cabinet' },
+                { key: 'profile', label: 'Профиль', icon: 'user', path: '/profile' },
+                { key: 'cabinet-orders', label: 'Заказы', icon: 'orders', path: '/cabinet/orders', badge: 'orders' },
+                { key: 'cabinet-history', label: 'История', icon: 'clock', path: '/cabinet/history' },
+                { key: 'cabinet-favorites', label: 'Избранное', icon: 'heart', path: '/cabinet/favorites' },
+                { key: 'cabinet-address', label: 'Адрес доставки', icon: 'pin', path: '/cabinet/address' }
+            ]
+        }
+    ];
+
     let shellUserId = null;
     let meta = { label: 'Обзор', nav: 'dashboard' };
 
     function activeOrdersCount() {
+        const user = auth.currentUser();
+        if (user && user.role === 'customer') {
+            const client = DB.getClientForUser(user);
+            return client ? DB.customerActiveOrders(client.id).length : 0;
+        }
         return DB.all('orders').filter(function (order) {
             const status = DB.getStatus(order.statusId);
             return status && !status.final;
@@ -60,6 +80,7 @@
     }
 
     function canSeeNavItem(item) {
+        if (item.customerOnly) return auth.isCustomer();
         if (item.adminOnly) return auth.isAdmin();
         if (item.section) return auth.can(item.section, 'view');
         return true;
@@ -75,7 +96,8 @@
     }
 
     function navHtml() {
-        return NAV_GROUPS.map(function (group) {
+        const groups = auth.isCustomer() ? CUSTOMER_NAV_GROUPS : NAV_GROUPS;
+        return groups.map(function (group) {
             const items = group.items.filter(canSeeNavItem);
             if (!items.length) return '';
             return '<div class="sidebar__group">' +
@@ -85,19 +107,59 @@
         }).join('');
     }
 
+    function teamRoleLabel(user) {
+        if (!user) return '';
+        if (user.role === 'admin') return 'Администратор';
+        var login = String(user.login || '').toLowerCase();
+        if (login === 'manager') return 'Менеджер';
+        if (login === 'operator') return 'Оператор';
+        if (user.role === 'employee') return 'Сотрудник';
+        return user.role || '';
+    }
+
+    function teamHtml() {
+        if (auth.isCustomer()) return '';
+        var users = DB.all('users').filter(function (u) { return u && u.active !== false && u.role !== 'customer'; });
+        if (!users.length) return '';
+        // Показать трёх базовых пользователей первыми (admin, manager, operator), затем остальных
+        var order = { admin: 0, manager: 1, operator: 2 };
+        users.sort(function (a, b) {
+            var oa = Object.prototype.hasOwnProperty.call(order, a.login) ? order[a.login] : 99;
+            var ob = Object.prototype.hasOwnProperty.call(order, b.login) ? order[b.login] : 99;
+            if (oa !== ob) return oa - ob;
+            return String(a.name || '').localeCompare(String(b.name || ''), 'ru');
+        });
+        return '<div class="sidebar__team" data-team-block>' +
+            '<div class="sidebar__group-title">Пользователи</div>' +
+            '<div class="sidebar__team-list">' +
+                users.map(function (u) {
+                    return '<div class="sidebar__team-item" title="' + U.esc(u.name) + ' (' + U.esc(u.login) + ')">' +
+                        '<span class="sidebar__team-dot" data-role="' + U.esc(u.role || '') + '" data-login="' + U.esc(u.login || '') + '"></span>' +
+                        '<span class="sidebar__team-info">' +
+                            '<span class="sidebar__team-name">' + U.esc(u.name) + '</span>' +
+                            '<span class="sidebar__team-meta">' + U.esc(teamRoleLabel(u)) + ' · ' + U.esc(u.login) + '</span>' +
+                        '</span>' +
+                    '</div>';
+                }).join('') +
+            '</div>' +
+        '</div>';
+    }
+
     function shellHtml(user) {
         const settings = DB.getSettings();
+        const isCustomer = user.role === 'customer';
+        const homePath = auth.homePath(user);
         const dateLabel = new Date().toLocaleDateString('ru-RU', {
             weekday: 'short', day: 'numeric', month: 'long'
         });
 
         return '<div class="app">' +
             '<aside class="sidebar" aria-label="Боковое меню">' +
-                '<a class="sidebar__brand" href="#/dashboard">' +
+                '<a class="sidebar__brand" href="#' + homePath + '">' +
                     '<img src="../picture/logo.png" alt="TopChef" width="42" height="42">' +
-                    '<div><strong>TopChef</strong><span>Панель управления</span></div>' +
+                    '<div><strong>TopChef</strong><span>' + (isCustomer ? 'Личный кабинет' : 'Панель управления') + '</span></div>' +
                 '</a>' +
-                '<nav class="sidebar__nav">' + navHtml() + '</nav>' +
+                '<nav class="sidebar__nav">' + navHtml() + teamHtml() + '</nav>' +
                 '<div class="sidebar__foot">' +
                     '<a class="sidebar__user" href="#/profile">' +
                         U.avatar(user.name, 'avatar--sm') +
@@ -106,6 +168,8 @@
                             '<span class="sidebar__user-role" data-shell-user-role>' + U.esc(auth.roleLabel(user)) + '</span>' +
                         '</span>' +
                     '</a>' +
+                    '<a class="sidebar__site" href="../index.html" target="_blank" rel="noopener">' +
+                        U.icon('store') + ' На сайт</a>' +
                     '<button type="button" class="sidebar__logout" data-logout>' + U.icon('logout') + ' Выйти</button>' +
                 '</div>' +
             '</aside>' +
@@ -116,9 +180,11 @@
                         U.icon('burger') + '</button>' +
                     '<div class="topbar__heading">' +
                         '<h1 id="topbarTitle">' + U.esc(meta.label) + '</h1>' +
-                        '<p id="topbarSub">' + U.esc(settings.companyName + ' · ' + settings.workHours) + '</p>' +
+                        '<p id="topbarSub">' + U.esc(settings.companyName + ' · ' + (isCustomer ? 'Личный кабинет' : settings.workHours)) + '</p>' +
                     '</div>' +
                     '<div class="topbar__right">' +
+                        '<a class="btn btn--primary btn--sm topbar__site" href="../index.html" target="_blank" rel="noopener">' +
+                            U.icon('store') + ' На сайт</a>' +
                         '<span class="topbar__date">' + U.icon('calendar') + ' ' + U.esc(dateLabel) + '</span>' +
                         '<a class="topbar__user" href="#/profile">' +
                             U.avatar(user.name, 'avatar--sm') +
@@ -186,7 +252,8 @@
         const sub = document.getElementById('topbarSub');
         if (sub) {
             const settings = DB.getSettings();
-            sub.textContent = settings.companyName + ' · ' + settings.workHours;
+            const isCustomer = user.role === 'customer';
+            sub.textContent = settings.companyName + ' · ' + (isCustomer ? 'Личный кабинет' : settings.workHours);
         }
 
         document.querySelectorAll('[data-nav]').forEach(function (link) {
@@ -198,6 +265,14 @@
             const count = activeOrdersCount();
             badge.textContent = String(count);
             badge.style.display = count === 0 ? 'none' : '';
+        }
+
+        const teamBlock = document.querySelector('[data-team-block]');
+        if (teamBlock) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = teamHtml();
+            const fresh = tmp.firstElementChild;
+            if (fresh) teamBlock.replaceWith(fresh);
         }
     }
 
@@ -250,7 +325,7 @@
                 '<h2>Доступ ограничен</h2>' +
                 '<p>У вашей учётной записи нет доступа к разделу «' + U.esc(label || 'этот раздел') + '». ' +
                     'Обратитесь к администратору, если доступ необходим.</p>' +
-                '<a class="btn btn--primary" href="#/dashboard">' + U.icon('grid') + ' На главную</a>' +
+                '<a class="btn btn--primary" href="#' + auth.homePath() + '">' + U.icon('grid') + ' На главную</a>' +
             '</div>';
     }
 
@@ -266,7 +341,7 @@
                 '<div class="forbidden__code">404</div>' +
                 '<h2>Страница не найдена</h2>' +
                 '<p>Такой страницы в панели управления нет. Проверьте адрес или вернитесь на главную.</p>' +
-                '<a class="btn btn--primary" href="#/dashboard">' + U.icon('grid') + ' На главную</a>' +
+                '<a class="btn btn--primary" href="#' + auth.homePath() + '">' + U.icon('grid') + ' На главную</a>' +
             '</div>';
     }
 
@@ -296,7 +371,7 @@
 
         if (route.public) {
             if ((route.page === 'login' || route.page === 'register') && auth.isAuthenticated()) {
-                R.go('/dashboard', true);
+                R.go(auth.homePath(), true);
                 return;
             }
             renderPublicPage(route.page, ctx);
@@ -310,6 +385,16 @@
         }
 
         auth.refreshSession();
+
+        if (route.staffOnly && !auth.isStaff()) {
+            R.go('/cabinet', true);
+            return;
+        }
+        if (route.clientOnly && !auth.isCustomer()) {
+            R.go(auth.homePath(user), true);
+            return;
+        }
+
         ensureShell(user);
 
         if (route.adminOnly && !auth.isAdmin()) {
@@ -340,29 +425,37 @@
         R.add('/login', { page: 'login', public: true, label: 'Вход' });
         R.add('/register', { page: 'register', public: true, label: 'Регистрация' });
 
-        R.add('/dashboard', { page: 'dashboard', label: 'Обзор', nav: 'dashboard' });
+        R.add('/dashboard', { page: 'dashboard', label: 'Обзор', nav: 'dashboard', staffOnly: true });
 
-        R.add('/orders', { page: 'orders', label: 'Заказы', section: 'orders', nav: 'orders' });
-        R.add('/orders/:id', { page: 'orders', label: 'Заказ', section: 'orders', nav: 'orders' });
+        R.add('/orders', { page: 'orders', label: 'Заказы', section: 'orders', nav: 'orders', staffOnly: true });
+        R.add('/orders/:id', { page: 'orders', label: 'Заказ', section: 'orders', nav: 'orders', staffOnly: true });
 
-        R.add('/deliveries', { page: 'deliveries', label: 'Доставки', section: 'deliveries', nav: 'deliveries' });
+        R.add('/deliveries', { page: 'deliveries', label: 'Доставки', section: 'deliveries', nav: 'deliveries', staffOnly: true });
 
-        R.add('/menu', { page: 'menu', label: 'Меню', section: 'menu', nav: 'menu' });
+        R.add('/menu', { page: 'menu', label: 'Меню', section: 'menu', nav: 'menu', staffOnly: true });
 
-        R.add('/statuses', { page: 'statuses', label: 'Статусы заказов', section: 'statuses', nav: 'statuses' });
+        R.add('/statuses', { page: 'statuses', label: 'Статусы заказов', section: 'statuses', nav: 'statuses', staffOnly: true });
 
-        R.add('/clients', { page: 'clients', label: 'Клиенты', section: 'clients', nav: 'clients' });
-        R.add('/clients/:id', { page: 'clients', label: 'Клиент', section: 'clients', nav: 'clients' });
+        R.add('/clients', { page: 'clients', label: 'Клиенты', section: 'clients', nav: 'clients', staffOnly: true });
+        R.add('/clients/:id', { page: 'clients', label: 'Клиент', section: 'clients', nav: 'clients', staffOnly: true });
 
-        R.add('/couriers', { page: 'couriers', label: 'Курьеры', section: 'couriers', nav: 'couriers' });
-        R.add('/couriers/:id', { page: 'couriers', label: 'Курьер', section: 'couriers', nav: 'couriers' });
+        R.add('/couriers', { page: 'couriers', label: 'Курьеры', section: 'couriers', nav: 'couriers', staffOnly: true });
+        R.add('/couriers/:id', { page: 'couriers', label: 'Курьер', section: 'couriers', nav: 'couriers', staffOnly: true });
 
-        R.add('/reports', { page: 'reports', label: 'Отчёты', section: 'reports', nav: 'reports' });
+        R.add('/reports', { page: 'reports', label: 'Отчёты', section: 'reports', nav: 'reports', staffOnly: true });
 
-        R.add('/users', { page: 'users', label: 'Пользователи', adminOnly: true, nav: 'users' });
-        R.add('/settings', { page: 'settings', label: 'Настройки', adminOnly: true, nav: 'settings' });
+        R.add('/users', { page: 'users', label: 'Пользователи', adminOnly: true, nav: 'users', staffOnly: true });
+        R.add('/settings', { page: 'settings', label: 'Настройки', adminOnly: true, nav: 'settings', staffOnly: true });
 
         R.add('/profile', { page: 'profile', label: 'Профиль', nav: 'profile' });
+
+        R.add('/cabinet', { page: 'cabinet', label: 'Личный кабинет', nav: 'cabinet', clientOnly: true });
+        R.add('/cabinet/orders', { page: 'cabinet', label: 'Мои заказы', nav: 'cabinet-orders', clientOnly: true });
+        R.add('/cabinet/new-order', { page: 'cabinet', label: 'Новый заказ', nav: 'cabinet-orders', clientOnly: true });
+        R.add('/cabinet/history', { page: 'cabinet', label: 'История заказов', nav: 'cabinet-history', clientOnly: true });
+        R.add('/cabinet/favorites', { page: 'cabinet', label: 'Избранное', nav: 'cabinet-favorites', clientOnly: true });
+        R.add('/cabinet/address', { page: 'cabinet', label: 'Адрес доставки', nav: 'cabinet-address', clientOnly: true });
+        R.add('/leads', { page: 'leads', label: 'Заявки', section: 'orders', nav: 'leads', staffOnly: true });
     }
 
     function bindGlobal() {

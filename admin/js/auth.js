@@ -136,10 +136,26 @@
         return !!user && user.role === 'admin';
     };
 
+    A.isCustomer = function () {
+        const user = A.currentUser();
+        return !!user && user.role === 'customer';
+    };
+
+    A.isStaff = function () {
+        const user = A.currentUser();
+        return !!user && user.role !== 'customer';
+    };
+
+    A.homePath = function (user) {
+        const current = user || A.currentUser();
+        return current && current.role === 'customer' ? '/cabinet' : '/dashboard';
+    };
+
     A.permission = function (section) {
         const user = A.currentUser();
         if (!user) return 'none';
         if (user.role === 'admin') return 'edit';
+        if (user.role === 'customer') return 'none';
         const perms = user.permissions || {};
         return LEVELS[perms[section]] !== undefined ? perms[section] : 'none';
     };
@@ -149,6 +165,7 @@
         const user = A.currentUser();
         if (!user) return false;
         if (user.role === 'admin') return true;
+        if (user.role === 'customer') return false;
         if (section === 'users' || section === 'settings') return false;
         return (LEVELS[A.permission(section)] || 0) >= (LEVELS[required] || 1);
     };
@@ -159,11 +176,18 @@
 
     A.roleLabel = function (user) {
         if (!user) return '';
-        return user.role === 'admin' ? 'Администратор' : 'Сотрудник';
+        if (user.role === 'admin') return 'Администратор';
+        if (user.role === 'customer') return 'Клиент';
+        var login = String(user.login || '').toLowerCase();
+        if (login === 'manager') return 'Менеджер';
+        if (login === 'operator') return 'Оператор';
+        if (user.role === 'employee') return 'Сотрудник';
+        return user.role || '';
     };
 
     A.sectionsSummary = function (user) {
         if (!user) return '';
+        if (user.role === 'customer') return 'Личный кабинет: заказы, история, избранное и адрес доставки';
         if (user.role === 'admin') return 'Полный доступ ко всем разделам';
         const labels = App.constants.SECTION_LABELS;
         const perms = user.permissions || {};

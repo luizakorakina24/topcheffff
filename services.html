@@ -294,8 +294,12 @@
                 Доставка комплексных обедов по Краснодару. Укажите дату, количество порций и адрес.
             </p>
 
-            <form class="services-form js-form" id="form_services" novalidate>
-            <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <form class="services-form js-form" id="form_services"
+                  action="https://formspree.io/f/xxxxxxxx" method="POST" accept-charset="UTF-8" novalidate>
+                <!-- URL Formspree задаётся в script.js (константа FORM_ENDPOINT) -->
+                <input type="hidden" name="_subject" value="TopChef: новая заявка (Оформление заказа)">
+                <input type="hidden" name="form_name" value="Оформление заказа">
+                <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
                 <div class="services-form__types" role="radiogroup" aria-label="Тип услуги">
                     <label class="services-form__type">
                         <input type="radio" name="service_type" value="delivery" checked>
@@ -459,10 +463,14 @@
     <div class="modal-content">
         <button class="modal-close" id="closeModal" aria-label="Закрыть">&times;</button>
         <h2 class="modal-title">Заказать звонок</h2>
-        <form class="modal-form js-form" id="form_2">
+        <form class="modal-form js-form" id="form_2"
+              action="https://formspree.io/f/xxxxxxxx" method="POST" accept-charset="UTF-8">
+            <!-- URL Formspree задаётся в script.js (константа FORM_ENDPOINT) -->
+            <input type="hidden" name="_subject" value="TopChef: обратный звонок">
+            <input type="hidden" name="form_name" value="Обратный звонок">
             <input type="text" name="name" placeholder="Представьтесь, пожалуйста" class="js-input-name" required>
             <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" class="js-input-phone" required>
-            <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
             <button class="btn btn--yellow modal-btn" type="submit">Обратный звонок</button>
         </form>
         <p class="modal-policy">Нажимая на эту кнопку, я соглашаюсь<br>на обработку персональных данных</p>
@@ -471,7 +479,7 @@
 
 
 <script>
-    window.I18N = {"sending": "Отправка...", "invalid_fields": "Проверьте поля: имя (только буквы, от 2 симв.) и телефон (+7 XXX XXX-XX-XX)", "sent_call": "Спасибо! Ваша заявка отправлена. Мы скоро свяжемся с вами.", "send_failed": "Не удалось отправить заявку. Позвоните нам: +7 (938) 865-46-65", "sent_services": "Заявка отправлена! Менеджер свяжется в течение рабочего дня.", "check_fields": "Проверьте поля: ", "f_name": "имя", "f_phone": "телефон", "f_date": "дата", "f_portions": "количество порций", "f_address": "адрес доставки", "f_event_type": "тип мероприятия", "f_guests": "количество персон (20–500)", "f_agree": "согласие на обработку данных", "intro_delivery": "Доставка комплексных обедов по Краснодару. Укажите дату, количество порций и адрес.", "intro_catering": "Кейтеринг на мероприятие. Привозим еду, персонал и оборудование на площадку в Краснодаре и крае.", "intro_buffet": "Фуршет для гостей. Закуски, нарезки, десерты и напитки — кофе-брейк от 450 ₽, классический фуршет от 700 ₽ на человека. Минимум 20 персон.", "submit_delivery": "Заказать доставку", "submit_catering": "Заказать кейтеринг", "submit_buffet": "Заказать фуршет", "submit_default": "Отправить заявку"};
+    window.I18N = {"sending": "Отправка...", "invalid_fields": "Проверьте поля: имя (только буквы, от 2 симв.) и телефон (+7 XXX XXX-XX-XX)", "sent_call": "Заявка успешно отправлена! Мы скоро свяжемся с вами.", "send_failed": "Не удалось отправить заявку. Позвоните нам: +7 (938) 865-46-65", "sent_services": "Заявка успешно отправлена! Менеджер свяжется в течение рабочего дня.", "check_fields": "Проверьте поля: ", "f_name": "имя", "f_phone": "телефон", "f_date": "дата", "f_portions": "количество порций", "f_address": "адрес доставки", "f_event_type": "тип мероприятия", "f_guests": "количество персон (20–500)", "f_agree": "согласие на обработку данных", "intro_delivery": "Доставка комплексных обедов по Краснодару. Укажите дату, количество порций и адрес.", "intro_catering": "Кейтеринг на мероприятие. Привозим еду, персонал и оборудование на площадку в Краснодаре и крае.", "intro_buffet": "Фуршет для гостей. Закуски, нарезки, десерты и напитки — кофе-брейк от 450 ₽, классический фуршет от 700 ₽ на человека. Минимум 20 персон.", "submit_delivery": "Заказать доставку", "submit_catering": "Заказать кейтеринг", "submit_buffet": "Заказать фуршет", "submit_default": "Отправить заявку"};
     window.LEAD_MODE = "formsubmit"; window.LEAD_EMAIL = "luizakorakina24@gmail.com";
 </script>
 <script src="script.js" defer></script>

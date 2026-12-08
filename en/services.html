@@ -294,8 +294,12 @@
                 Delivery of set lunches across Krasnodar. Specify the date, number of portions and address.
             </p>
 
-            <form class="services-form js-form" id="form_services" novalidate>
-            <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <form class="services-form js-form" id="form_services"
+                  action="https://formspree.io/f/xxxxxxxx" method="POST" accept-charset="UTF-8" novalidate>
+                <!-- Formspree endpoint is configured in script.js (FORM_ENDPOINT constant) -->
+                <input type="hidden" name="_subject" value="TopChef: new order request">
+                <input type="hidden" name="form_name" value="Order request">
+                <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
                 <div class="services-form__types" role="radiogroup" aria-label="Service type">
                     <label class="services-form__type">
                         <input type="radio" name="service_type" value="delivery" checked>
@@ -459,10 +463,14 @@
     <div class="modal-content">
         <button class="modal-close" id="closeModal" aria-label="Close">&times;</button>
         <h2 class="modal-title">Request a call</h2>
-        <form class="modal-form js-form" id="form_2">
+        <form class="modal-form js-form" id="form_2"
+              action="https://formspree.io/f/xxxxxxxx" method="POST" accept-charset="UTF-8">
+            <!-- Formspree endpoint is configured in script.js (FORM_ENDPOINT constant) -->
+            <input type="hidden" name="_subject" value="TopChef: callback request">
+            <input type="hidden" name="form_name" value="Callback request">
             <input type="text" name="name" placeholder="Please introduce yourself" class="js-input-name" required>
             <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" class="js-input-phone" required>
-            <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
             <button class="btn btn--yellow modal-btn" type="submit">Request a call</button>
         </form>
         <p class="modal-policy">By clicking this button, I agree<br>to the processing of personal data</p>
@@ -471,7 +479,7 @@
 
 
 <script>
-    window.I18N = {"sending": "Sending...", "invalid_fields": "Please check the fields: name (letters only, 2+ characters) and phone (+7 XXX XXX-XX-XX)", "sent_call": "Thank you! Your request has been sent. We will contact you soon.", "send_failed": "Could not send the request. Please call us: +7 (938) 865-46-65", "sent_services": "Request sent! A manager will contact you within one business day.", "check_fields": "Please check the fields: ", "f_name": "name", "f_phone": "phone", "f_date": "date", "f_portions": "number of portions", "f_address": "delivery address", "f_event_type": "event type", "f_guests": "number of guests (20–500)", "f_agree": "consent to data processing", "intro_delivery": "Delivery of set lunches across Krasnodar. Specify the date, number of portions and address.", "intro_catering": "Event catering. We bring food, staff and equipment to your venue in Krasnodar and the region.", "intro_buffet": "Buffet for your guests. Snacks, cold cuts, desserts and drinks: coffee break from 450 ₽, classic buffet from 700 ₽ per person. Minimum 20 guests.", "submit_delivery": "Order delivery", "submit_catering": "Order catering", "submit_buffet": "Order a buffet", "submit_default": "Send request"};
+    window.I18N = {"sending": "Sending...", "invalid_fields": "Please check the fields: name (letters only, 2+ characters) and phone (+7 XXX XXX-XX-XX)", "sent_call": "Request sent successfully! We will contact you soon.", "send_failed": "Could not send the request. Please call us: +7 (938) 865-46-65", "sent_services": "Request sent successfully! A manager will contact you within one business day.", "check_fields": "Please check the fields: ", "f_name": "name", "f_phone": "phone", "f_date": "date", "f_portions": "number of portions", "f_address": "delivery address", "f_event_type": "event type", "f_guests": "number of guests (20–500)", "f_agree": "consent to data processing", "intro_delivery": "Delivery of set lunches across Krasnodar. Specify the date, number of portions and address.", "intro_catering": "Event catering. We bring food, staff and equipment to your venue in Krasnodar and the region.", "intro_buffet": "Buffet for your guests. Snacks, cold cuts, desserts and drinks: coffee break from 450 ₽, classic buffet from 700 ₽ per person. Minimum 20 guests.", "submit_delivery": "Order delivery", "submit_catering": "Order catering", "submit_buffet": "Order a buffet", "submit_default": "Send request"};
     window.LEAD_MODE = "formsubmit"; window.LEAD_EMAIL = "luizakorakina24@gmail.com";
 </script>
 <script src="../script.js" defer></script>

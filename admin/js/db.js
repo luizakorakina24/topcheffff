@@ -7,7 +7,7 @@
     window.App = window.App || {};
     const U = App.utils;
     const DB_KEY = 'topchef.admin.db.v1';
-    const DB_VERSION = 3;
+    const DB_VERSION = 5;
 
     /* ---------- Демо-хеш пароля (НЕ для продакшена) ---------- */
 
@@ -150,6 +150,8 @@
                 addresses: [addresses[index], addresses[(index + 4) % addresses.length]].filter(function (v, i, arr) {
                     return arr.indexOf(v) === i;
                 }),
+                defaultAddress: addresses[index],
+                favorites: [],
                 note: index % 4 === 0 ? 'Постоянный клиент, корпоративные обеды по будням' : '',
                 createdAt: iso(created)
             };
@@ -166,7 +168,7 @@
         const users = [
             {
                 id: 'usr_admin',
-                name: 'Александр Петров',
+                name: 'Луиза Корякина',
                 login: 'admin',
                 role: 'admin',
                 passwordHash: App.security.hashPassword('admin123'),
@@ -176,7 +178,7 @@
             },
             {
                 id: 'usr_manager',
-                name: 'Мария Смирнова',
+                name: 'Денис Стряжкин',
                 login: 'manager',
                 role: 'employee',
                 passwordHash: App.security.hashPassword('manager123'),
@@ -194,7 +196,7 @@
             },
             {
                 id: 'usr_operator',
-                name: 'Иван Кузнецов',
+                name: 'Алина Мухина',
                 login: 'operator',
                 role: 'employee',
                 passwordHash: App.security.hashPassword('operator123'),
@@ -209,6 +211,19 @@
                     reports: 'none'
                 },
                 createdAt: iso(daysAgo(45))
+            },
+            {
+                id: 'usr_client',
+                name: 'Елена Соколова',
+                login: 'client',
+                email: 'sokolova@mail.ru',
+                phone: '+7 918 100-10-10',
+                role: 'customer',
+                clientId: 'cli_1',
+                passwordHash: App.security.hashPassword('client123'),
+                active: true,
+                permissions: fullPermissions('none'),
+                createdAt: iso(daysAgo(90))
             }
         ];
 
@@ -352,6 +367,8 @@
                 deliverySeq++;
             }
 
+            const isPaid = statusCode === 'cancelled' || rnd() < 0.82;
+
             orders.push({
                 id: 'ord_' + orderSeq,
                 number: 'TC-' + orderSeq,
@@ -364,6 +381,8 @@
                 address: address,
                 comment: pick(comments),
                 payment: pick(payments),
+                paymentStatus: isPaid ? 'paid' : 'pending',
+                paidAt: isPaid ? iso(created) : null,
                 source: weighted([['site', 55], ['phone', 30], ['repeat', 15]]),
                 createdAt: iso(created),
                 deliveryAt: iso(scheduledAt),
@@ -419,6 +438,52 @@
         }
     }
 
+    function migrateData(parsed) {
+        const data = parsed && typeof parsed === 'object' ? parsed : {};
+        if (!Array.isArray(data.clients)) data.clients = [];
+        if (!Array.isArray(data.orders)) data.orders = [];
+        if (!Array.isArray(data.users)) data.users = [];
+
+        data.clients.forEach(function (client) {
+            if (!Array.isArray(client.addresses)) client.addresses = [];
+            if (!Array.isArray(client.favorites)) client.favorites = [];
+            if (!client.defaultAddress) client.defaultAddress = client.addresses[0] || '';
+        });
+
+        data.orders.forEach(function (order) {
+            if (!order.paymentStatus) {
+                order.paymentStatus = 'paid';
+                order.paidAt = order.paidAt || order.deliveredAt || order.createdAt || null;
+            }
+            if (!order.payment) order.payment = 'cash';
+        });
+
+        data.users.forEach(function (user) {
+            if (!user.permissions) user.permissions = fullPermissions('none');
+        });
+
+        const hasCustomer = data.users.some(function (user) { return user.role === 'customer'; });
+        if (!hasCustomer) {
+            const firstClient = data.clients[0] || null;
+            data.users.push({
+                id: 'usr_client',
+                name: firstClient ? firstClient.name : 'Клиент TopChef',
+                login: 'client',
+                email: firstClient ? firstClient.email : '',
+                phone: firstClient ? firstClient.phone : '',
+                role: 'customer',
+                clientId: firstClient ? firstClient.id : '',
+                passwordHash: App.security.hashPassword('client123'),
+                active: true,
+                permissions: fullPermissions('none'),
+                createdAt: new Date().toISOString()
+            });
+        }
+
+        data.version = DB_VERSION;
+        return data;
+    }
+
     const DB = {
         KEY: DB_KEY,
         VERSION: DB_VERSION,
@@ -435,8 +500,11 @@
                 parsed = null;
             }
         }
-        if (!parsed || parsed.version !== DB_VERSION || !Array.isArray(parsed.orders)) {
+        if (!parsed || !Array.isArray(parsed.orders) || !Array.isArray(parsed.users)) {
             DB.data = buildSeed();
+            DB.save();
+        } else if (parsed.version !== DB_VERSION) {
+            DB.data = migrateData(parsed);
             DB.save();
         } else {
             DB.data = parsed;
@@ -843,6 +911,210 @@
             total: delivered.reduce(function (sum, order) { return sum + DB.orderTotal(order); }, 0),
             lastOrderAt: orders.length ? orders[0].createdAt : null
         };
+    };
+
+    /* ---------- Личный кабинет клиента ---------- */
+
+    DB.getClientForUser = function (user) {
+        if (!user) return null;
+        if (user.clientId) {
+            const linked = DB.getClient(user.clientId);
+            if (linked) return linked;
+        }
+        if (user.role !== 'customer') return null;
+        return DB.all('clients').find(function (client) {
+            return (user.email && client.email && String(client.email).toLowerCase() === String(user.email).toLowerCase()) ||
+                (user.phone && client.phone && String(client.phone).replace(/\D/g, '') === String(user.phone).replace(/\D/g, ''));
+        }) || null;
+    };
+
+    DB.ensureCustomerClient = function (user) {
+        if (!user) return null;
+        let client = DB.getClientForUser(user);
+        let changed = false;
+
+        if (!client) {
+            client = {
+                id: U.uid('cli'),
+                name: user.name || 'Клиент TopChef',
+                phone: user.phone || '',
+                email: user.email || '',
+                addresses: [],
+                defaultAddress: '',
+                favorites: [],
+                note: 'Клиент зарегистрирован через личный кабинет',
+                createdAt: new Date().toISOString()
+            };
+            DB.data.clients.unshift(client);
+            changed = true;
+        }
+
+        if (user.clientId !== client.id) {
+            user.clientId = client.id;
+            changed = true;
+        }
+        if (user.role !== 'customer') {
+            user.role = 'customer';
+            user.permissions = fullPermissions('none');
+            changed = true;
+        }
+        if (changed) DB.save();
+        return client;
+    };
+
+    DB.customerOrders = function (clientId) {
+        return DB.all('orders')
+            .filter(function (order) { return order.clientId === clientId; })
+            .sort(function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); });
+    };
+
+    DB.isFinalOrder = function (order) {
+        const status = order ? DB.getStatus(order.statusId) : null;
+        return !!status && !!status.final;
+    };
+
+    DB.customerActiveOrders = function (clientId) {
+        return DB.customerOrders(clientId).filter(function (order) {
+            return !DB.isFinalOrder(order);
+        });
+    };
+
+    DB.customerHistory = function (clientId) {
+        return DB.customerOrders(clientId).filter(function (order) {
+            return DB.isFinalOrder(order);
+        });
+    };
+
+    DB.favoriteIds = function (clientId) {
+        const client = DB.getClient(clientId);
+        return client && Array.isArray(client.favorites) ? client.favorites.slice() : [];
+    };
+
+    DB.isFavorite = function (clientId, dishId) {
+        return DB.favoriteIds(clientId).indexOf(dishId) !== -1;
+    };
+
+    DB.toggleFavorite = function (clientId, dishId) {
+        const client = DB.getClient(clientId);
+        const dish = DB.find('dishes', dishId);
+        if (!client || !dish) return false;
+        if (!Array.isArray(client.favorites)) client.favorites = [];
+        const index = client.favorites.indexOf(dishId);
+        if (index === -1) client.favorites.push(dishId);
+        else client.favorites.splice(index, 1);
+        DB.save();
+        return index === -1;
+    };
+
+    DB.addClientAddress = function (clientId, address) {
+        const client = DB.getClient(clientId);
+        const value = String(address || '').trim();
+        if (!client || !value) return false;
+        if (!Array.isArray(client.addresses)) client.addresses = [];
+        if (client.addresses.indexOf(value) === -1) client.addresses.push(value);
+        if (!client.defaultAddress) client.defaultAddress = value;
+        DB.save();
+        return true;
+    };
+
+    DB.removeClientAddress = function (clientId, address) {
+        const client = DB.getClient(clientId);
+        if (!client || !Array.isArray(client.addresses)) return false;
+        client.addresses = client.addresses.filter(function (item) { return item !== address; });
+        if (client.defaultAddress === address) client.defaultAddress = client.addresses[0] || '';
+        DB.save();
+        return true;
+    };
+
+    DB.setDefaultAddress = function (clientId, address) {
+        const client = DB.getClient(clientId);
+        if (!client) return false;
+        if (!Array.isArray(client.addresses)) client.addresses = [];
+        if (address && client.addresses.indexOf(address) === -1) client.addresses.push(address);
+        client.defaultAddress = address || '';
+        DB.save();
+        return true;
+    };
+
+    DB.createCustomerOrder = function (clientId, payload, user) {
+        const client = DB.getClient(clientId);
+        const data = payload || {};
+        if (!client) throw new Error('Клиент не найден');
+
+        const settings = DB.getSettings();
+        const items = [];
+        (data.items || []).forEach(function (item) {
+            const dish = DB.find('dishes', item.dishId);
+            const qty = Math.max(0, Math.floor(Number(item.qty) || 0));
+            if (!dish || !qty) return;
+            items.push({
+                dishId: dish.id,
+                name: dish.name,
+                price: Number(dish.price) || 0,
+                qty: qty
+            });
+        });
+        if (!items.length) throw new Error('Добавьте хотя бы одно блюдо в заказ');
+
+        const subtotal = items.reduce(function (sum, item) { return sum + item.price * item.qty; }, 0);
+        const minOrder = Number(settings.minOrder) || 0;
+        if (subtotal < minOrder) {
+            throw new Error('Минимальная сумма заказа — ' + U.money(minOrder));
+        }
+
+        const address = String(data.address || client.defaultAddress || (client.addresses || [])[0] || '').trim();
+        if (!address) throw new Error('Укажите адрес доставки');
+
+        const newStatus = DB.statusByCode('new') || DB.statuses()[0];
+        if (!newStatus) throw new Error('Не настроены статусы заказов');
+
+        const maxSeq = DB.all('orders').reduce(function (max, order) {
+            const match = String(order.number || '').match(/(\d+)\s*$/);
+            return match ? Math.max(max, Number(match[1])) : max;
+        }, 1000);
+
+        const now = new Date();
+        const order = {
+            id: U.uid('ord'),
+            number: 'TC-' + (maxSeq + 1),
+            clientId: client.id,
+            courierId: '',
+            deliveryId: '',
+            statusId: newStatus.id,
+            items: items,
+            deliveryFee: subtotal >= 1200 ? 0 : (Number(settings.deliveryFee) || 0),
+            address: address,
+            comment: String(data.comment || '').trim(),
+            payment: data.payment || 'card',
+            paymentStatus: 'pending',
+            paidAt: null,
+            source: 'cabinet',
+            createdAt: now.toISOString(),
+            deliveryAt: new Date(now.getTime() + 60 * 60000).toISOString(),
+            deliveredAt: null,
+            history: [{
+                statusId: newStatus.id,
+                at: now.toISOString(),
+                userId: user ? user.id : '',
+                note: 'Заказ оформлен через личный кабинет'
+            }]
+        };
+
+        DB.data.orders.unshift(order);
+        DB.save();
+        return order;
+    };
+
+    DB.payOrder = function (orderId, method) {
+        const order = DB.getOrder(orderId);
+        if (!order) throw new Error('Заказ не найден');
+        const status = DB.getStatus(order.statusId);
+        if (status && status.code === 'cancelled') throw new Error('Отменённый заказ нельзя оплатить');
+        order.payment = method || order.payment || 'card';
+        order.paymentStatus = 'paid';
+        order.paidAt = new Date().toISOString();
+        DB.save();
+        return order;
     };
 
     /* ---------- Блюда ---------- */

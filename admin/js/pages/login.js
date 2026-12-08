@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    Страница входа
    ========================================================= */
 (function () {
@@ -15,7 +15,7 @@
             const auth = App.auth;
 
             if (auth.isAuthenticated()) {
-                App.router.go('/dashboard', true);
+                App.router.go(auth.homePath(), true);
                 return;
             }
 
@@ -30,20 +30,21 @@
                         '</div>' +
                         '<div class="login__brand-body">' +
                             '<h1>Всё о доставке<br><em>в одном окне</em></h1>' +
-                            '<p>Заказы, меню, курьеры и отчёты. Управляйте операциями ресторана без лишних движений.</p>' +
+                            '<p>Личный кабинет клиента и панель управления рестораном: заказы, статусы, избранное и доставка.</p>' +
                             '<div class="login__features">' +
                                 '<span>' + U.icon('orders') + ' Заказы и статусы</span>' +
-                                '<span>' + U.icon('truck') + ' Доставки</span>' +
-                                '<span>' + U.icon('chart') + ' Отчёты</span>' +
+                                '<span>' + U.icon('heart') + ' Избранное</span>' +
+                                '<span>' + U.icon('pin') + ' Адрес доставки</span>' +
                             '</div>' +
                         '</div>' +
                         '<div class="login__brand-foot">© ' + new Date().getFullYear() + ' TopChef. Доставка обедов и корпоративного питания.</div>' +
                     '</div>' +
                     '<div class="login__panel">' +
                         '<div class="login__panel-inner">' +
+                            '<a class="login__site" href="../index.html" target="_blank" rel="noopener">' + U.icon('store', 'icon--sm') + ' На сайт</a>' +
                             '<div class="login__eyebrow">' + U.icon('lock', 'icon--sm') + ' Авторизация</div>' +
                             '<h1 class="login__title">С возвращением</h1>' +
-                            '<p class="login__sub">Войдите, чтобы продолжить работу с заказами и доставками.</p>' +
+                            '<p class="login__sub">Войдите в личный кабинет клиента или в панель управления.</p>' +
                             '<form class="login__form" id="loginForm" novalidate>' +
                                 '<div class="login__error" id="loginError">' + U.icon('alert') +
                                     '<span id="loginErrorText">Неверный логин или пароль</span>' +
@@ -69,16 +70,20 @@
                             '<div class="login__demo">' +
                                 '<div class="login__demo-title">Демо-доступы</div>' +
                                 '<div class="demo-list">' +
+                                    '<button type="button" class="demo-account" data-login="client" data-password="client123">' +
+                                        '<span><strong>Елена Соколова</strong><span>Клиент · личный кабинет</span></span>' +
+                                        '<code>client / client123</code>' +
+                                    '</button>' +
                                     '<button type="button" class="demo-account" data-login="admin" data-password="admin123">' +
-                                        '<span><strong>Александр Петров</strong><span>Администратор · полный доступ</span></span>' +
+                                        '<span><strong>Луиза Корякина</strong><span>Администратор · полный доступ</span></span>' +
                                         '<code>admin / admin123</code>' +
                                     '</button>' +
                                     '<button type="button" class="demo-account" data-login="manager" data-password="manager123">' +
-                                        '<span><strong>Мария Смирнова</strong><span>Сотрудник · заказы и доставки</span></span>' +
+                                        '<span><strong>Денис Стряжкин</strong><span>Менеджер · заказы и доставки</span></span>' +
                                         '<code>manager / manager123</code>' +
                                     '</button>' +
                                     '<button type="button" class="demo-account" data-login="operator" data-password="operator123">' +
-                                        '<span><strong>Иван Кузнецов</strong><span>Сотрудник · только заказы</span></span>' +
+                                        '<span><strong>Алина Мухина</strong><span>Оператор · только заказы</span></span>' +
                                         '<code>operator / operator123</code>' +
                                     '</button>' +
                                 '</div>' +
@@ -142,9 +147,10 @@
                 submit.innerHTML = '<span class="spinner spinner--light"></span><span>Проверяем…</span>';
 
                 try {
-                    await App.auth.login(loginInput.value, passwordInput.value, rememberInput.checked);
-                    const next = ctx && ctx.query && ctx.query.next ? ctx.query.next : '/dashboard';
-                    App.router.go(next.indexOf('/') === 0 ? next : '/dashboard', true);
+                    const user = await App.auth.login(loginInput.value, passwordInput.value, rememberInput.checked);
+                    const next = ctx && ctx.query && ctx.query.next ? ctx.query.next : '';
+                    const target = next && next.indexOf('/') === 0 ? next : App.auth.homePath(user);
+                    App.router.go(target, true);
                 } catch (err) {
                     showError(err.message || 'Не удалось войти');
                     submit.disabled = false;

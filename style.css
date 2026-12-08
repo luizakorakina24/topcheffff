@@ -1625,6 +1625,10 @@ ul {
     transform: translateX(-50%) translateY(0);
 }
 
+.toast--success {
+    background: #2E7D32;
+}
+
 .toast--error {
     background: #E53935;
 }

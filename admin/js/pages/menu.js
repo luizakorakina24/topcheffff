@@ -16,17 +16,135 @@
         availability: ''
     };
 
+    /* ---------- Сид: реальные позиции с сайта (menu.html) ---------- */
+    function seedMenuOnce() {
+        const SEED_KEY = 'topchef_menu_seeded_v2';
+        if (localStorage.getItem(SEED_KEY)) return;
+        try {
+            // 1. Удаляем старые блюда
+            DB.all('dishes').slice().forEach(function (dish) {
+                DB.remove('dishes', dish.id);
+            });
+
+            const now = new Date().toISOString();
+            let n = 0;
+            const ROWS = [
+                ['Комплексные обеды', 'Стандарт', 250, '../picture/standart.webp',
+                    'Состав: Салат из овощей, суп дня, горячее на выбор (курица/рыба) с гарниром, хлеб. Классическая упаковка. Выход 680 гр. Доставка от 10 порций - бесплатно.'],
+                ['Комплексные обеды', 'Бизнес', 350, '../picture/bisness.webp',
+                    'Состав: Салат с рукколой, наваристый борщ, мясное горячее (свинина/говядина), гарнир, булочка. Элитная упаковка. Выход 750 гр. Доставка от 7 порций - бесплатно.'],
+                ['Комплексные обеды', 'Премиум', 450, '../picture/premium.png',
+                    'Состав: Салат с семгой, крем-суп, стейк из мяса/рыбы, сложный гарнир, выпечка, десерт. Элитная упаковка. Выход 900 гр. Доставка от 5 порций - бесплатно.'],
+
+                ['Супы', 'Борщ', 60, '../picture/akikse.webp',
+                    'С наваристым бульоном, свеклой и капустой. Подается со сметаной и зеленью. Выход: 300 мл.'],
+                ['Супы', 'Крем-суп', 120, '../picture/soup-with-mushrooms-e1548054125974.webp',
+                    'Нежный крем-суп из шампиньонов. С хрустящими сухариками и сливками. Выход: 300 мл.'],
+                ['Супы', 'Щи', 80, '../picture/alp1gyqbmdinfyeiob1iywdue6vnbqnjba8dphxu.webp',
+                    'Щи из свежей капусты с говядиной. Подаются с сметаной и зеленью. Выход: 300 мл.'],
+
+                ['Закуски', 'Салат Цезарь', 150, '../picture/chatgpt-image-7-202.webp',
+                    'Куриное филе, салат айсберг, черри, пармезан. Соус Цезарь и гренки. Выход: 200 гр.'],
+                ['Закуски', 'Брускетта', 90, '../picture/1600x1600.webp',
+                    'Хрустящий багет с томатами, базиликом и чесноком. Оливковое масло и бальзамический крем. Выход: 150 гр.'],
+                ['Закуски', 'Сырная тарелка', 250, '../picture/178-970.webp',
+                    'Ассорти из сыров, орехи, мёд, виноград. Отлично подходит для фуршета. Выход: 200 гр.'],
+
+                ['Горячие блюда', 'Куриное филе', 180, '../picture/mlcaspb7g2yziscttdwlwnwafthyahkinmjkjveo.webp',
+                    'Запеченное куриное филе с овощами. Подается с картофельным пюре. Выход: 250 гр.'],
+                ['Горячие блюда', 'Стейк из говядины', 350, '../picture/44686-mramornyy-striployn-gril-pod-dyukselskim-sousom.webp',
+                    'Сочный стейк из говядины (medium). С гарниром из овощей гриль. Выход: 200 гр.'],
+                ['Горячие блюда', 'Паста Карбонара', 220, '../picture/delicious-pasta-plate.webp',
+                    'Спагетти с беконом, сливочным соусом. Пармезан и черный перец. Выход: 300 гр.'],
+
+                ['Соусы', 'Кетчуп', 15, '../picture/ketchup-3000h3000-2048x2048.webp',
+                    'Классический томатный кетчуп. Порционный, 30 гр.'],
+                ['Соусы', 'Сырный соус', 25, '../picture/18032daad613a4ece4e5232babe19775.webp',
+                    'Нежный сырный соус. Порционный, 30 гр.'],
+                ['Соусы', 'Сметана', 15, '../picture/e7e120240472b1b85697b8776d18e4ab08dc1416-744x600.webp',
+                    'Свежая сметана 15%. Порционная, 30 гр.'],
+
+                ['Напитки', 'Чай', 30, '../picture/orig.webp',
+                    'Черный или зеленый. С сахаром или без. Объем: 200 мл.'],
+                ['Напитки', 'Кофе', 50, '../picture/1704699864-1.webp',
+                    'Свежесваренный американо. С сахаром или без. Объем: 200 мл.'],
+                ['Напитки', 'Морс', 40, '../picture/8c304672-1662-4c9c-8073-685b93cc2b4b-1569436750-1024x512.webp',
+                    'Клюквенный морс. Освежающий и полезный. Объем: 200 мл.'],
+
+                ['Кондитерские изделия', 'Свежая выпечка', 45, '../picture/i-9.webp',
+                    'Круассаны с сливочным маслом. Слойки с яблоком и корицей. Улитки с изюмом и пудрой.'],
+                ['Кондитерские изделия', 'Пирожные и десерты', 120, '../picture/i-10.webp',
+                    'Эклеры с заварным кремом. Корзиночки с фруктами. Тирамису порционный.'],
+                ['Кондитерские изделия', 'Печенье и пряники', 35, '../picture/i-11.webp',
+                    'Овсяное печенье с изюмом. Песочное печенье «Курабье». Пряники медовые.'],
+                ['Кондитерские изделия', 'Круассаны', 55, '../picture/kruasan.jpg',
+                    'Классические с маслом. С шоколадной начинкой. С миндальным кремом.'],
+                ['Кондитерские изделия', 'Чизкейк', 150, '../picture/chizkeyk.jpg',
+                    'Нежный сливочный вкус. Песочная основа. С ягодным соусом.'],
+                ['Кондитерские изделия', 'Эклеры', 120, '../picture/ecler.jpg',
+                    'С заварным кремом. Шоколадная глазурь. Нежное тесто.'],
+
+                ['Капкейки и конфеты', 'Капкейк ванильный', 90, '../picture/kapkeyk.jpg',
+                    'Нежный бисквит. Ванильный крем. Свежая ягода сверху.'],
+                ['Капкейки и конфеты', 'Капкейк шоколадный', 100, '../picture/kap-chock.jpg',
+                    'Шоколадный бисквит. Крем-ганаш. Шоколадная стружка.'],
+                ['Капкейки и конфеты', 'Конфеты трюфельные', 150, '../picture/conf-tr.webp',
+                    'Насыщенный шоколад. Нежная начинка. Какао-порошок.'],
+                ['Капкейки и конфеты', 'Конфеты с орехами', 120, '../picture/conf-oreh.webp',
+                    'Фундук и миндаль. Карамельная глазурь. Хрустящая вафля.']
+            ];
+
+            ROWS.forEach(function (row) {
+                n += 1;
+                DB.insert('dishes', {
+                    id: 'dish_seed_' + n,
+                    category: row[0],
+                    name: row[1],
+                    price: row[2],
+                    image: row[3],
+                    description: row[4],
+                    available: true,
+                    createdAt: now
+                });
+            });
+
+            localStorage.setItem(SEED_KEY, now);
+            console.info('[menu seed] Загружено позиций: ' + n);
+        } catch (e) {
+            console.error('[menu seed] Ошибка:', e);
+        }
+    }
+    /* ------------------------------------------------------------- */
+
     const PHOTO_LIBRARY = [
-        '../picture/salati.png',
+        '../picture/standart.webp',
+        '../picture/bisness.webp',
+        '../picture/premium.png',
+        '../picture/akikse.webp',
         '../picture/soup-with-mushrooms-e1548054125974.webp',
+        '../picture/alp1gyqbmdinfyeiob1iywdue6vnbqnjba8dphxu.webp',
+        '../picture/chatgpt-image-7-202.webp',
+        '../picture/1600x1600.webp',
+        '../picture/178-970.webp',
+        '../picture/mlcaspb7g2yziscttdwlwnwafthyahkinmjkjveo.webp',
         '../picture/44686-mramornyy-striployn-gril-pod-dyukselskim-sousom.webp',
         '../picture/delicious-pasta-plate.webp',
-        '../picture/scooping-the-food-41969-53-1.webp',
+        '../picture/ketchup-3000h3000-2048x2048.webp',
+        '../picture/18032daad613a4ece4e5232babe19775.webp',
+        '../picture/e7e120240472b1b85697b8776d18e4ab08dc1416-744x600.webp',
+        '../picture/orig.webp',
+        '../picture/1704699864-1.webp',
+        '../picture/8c304672-1662-4c9c-8073-685b93cc2b4b-1569436750-1024x512.webp',
+        '../picture/i-9.webp',
+        '../picture/i-10.webp',
+        '../picture/i-11.webp',
+        '../picture/kruasan.jpg',
         '../picture/chizkeyk.jpg',
         '../picture/ecler.jpg',
-        '../picture/kruasan.jpg',
-        '../picture/komp-obed.svg',
-        '../picture/dostavka-v-ofis.webp'
+        '../picture/kapkeyk.jpg',
+        '../picture/kap-chock.jpg',
+        '../picture/conf-tr.webp',
+        '../picture/conf-oreh.webp'
     ];
 
     function filteredDishes() {
@@ -66,7 +184,7 @@
             fields: [
                 { name: 'name', label: 'Название', type: 'text', required: true, value: isEdit ? dish.name : '', placeholder: 'Например, Салат «Цезарь»' },
                 { name: 'price', label: 'Цена, ₽', type: 'number', required: true, min: 0, step: 1, value: isEdit ? dish.price : 0 },
-                { name: 'category', label: 'Категория', type: 'text', required: true, value: isEdit ? dish.category : (categories[0] || ''), placeholder: 'Салаты', hint: 'Можно ввести новую категорию' },
+                { name: 'category', label: 'Категория', type: 'text', required: true, value: isEdit ? dish.category : (categories[0] || ''), placeholder: 'Супы', hint: 'Можно ввести новую категорию' },
                 { name: 'available', label: 'В наличии', type: 'checkbox', value: isEdit ? dish.available !== false : true },
                 { name: 'description', label: 'Описание', type: 'textarea', rows: 3, full: true, value: isEdit ? dish.description : '', placeholder: 'Состав и особенности блюда' },
                 { name: 'image', label: 'Фото (URL или путь)', type: 'text', full: true, value: isEdit ? dish.image : '', placeholder: '../picture/… или https://…', hint: 'Можно выбрать из галереи ниже' }
@@ -130,6 +248,9 @@
     App.pages.menu = {
         title: 'Меню',
         render: function (root, ctx) {
+            /* Наполняем базу позициями с сайта при первом открытии */
+            seedMenuOnce();
+
             const canEdit = App.auth.can('menu', 'edit');
             const categories = DB.categoriesList();
             const dishes = filteredDishes();
