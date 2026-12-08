@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // ---- Запасной вариант для версии сайта с Laravel-бэкендом (POST /lead) ----
     // Укажи реальный адрес Laravel: при локальной разработке это http://127.0.0.1:8000
-    const LEAD_URL = window.LEAD_URL || 'http://127.0.0.1:8000/lead';
+    const LEAD_URL = window.LEAD_URL || 'https://life-obtrusive-drippy.ngrok-free.dev/lead';
 
     // скрытое поле-ловушка для ботов: у людей оно всегда пустое.
     function honeypotValue(form) {
